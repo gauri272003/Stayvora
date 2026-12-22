@@ -1,0 +1,38 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">My Listings</h2>
+    <a href="/listings/new" class="btn btn-danger rounded-pill">Create New Listing</a>
+  </div>
+
+  <% if (!listings.length) { %>
+    <div class="text-center py-5">
+      <i class="fa-solid fa-house fa-2x text-muted mb-3"></i>
+      <h4>You haven't listed a stay yet</h4>
+      <p class="text-muted">Share your space and start earning.</p>
+    </div>
+  <% } %>
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3">
+    <% for (const listing of listings) { %>
+      <div class="col mb-4">
+        <div class="card h-100">
+          <a href="/listings/<%= listing._id %>">
+            <img class="card-img-top" src="<%= listing.image && listing.image.url %>" alt="listing image">
+          </a>
+          <div class="card-body">
+            <h5 class="card-title mb-1"><a href="/listings/<%= listing._id %>" class="text-dark"><%= listing.title %></a></h5>
+            <p class="text-muted mb-1" style="font-size: 14px;"><%= listing.location %>, <%= listing.country %></p>
+            <p class="mb-1"><b>&#8377;<%= listing.price.toLocaleString("en-IN") %></b> / night</p>
+            <p class="text-muted small mb-3">
+              <% if (listing.reviewCount) { %><i class="fa-solid fa-star"></i> <%= listing.avgRating.toFixed(1) %> (<%= listing.reviewCount %> reviews) &middot; <% } %>
+              <%= bookingCounts[String(listing._id)] || 0 %> booking<%= (bookingCounts[String(listing._id)] || 0) === 1 ? "" : "s" %>
+            </p>
+            <a href="/listings/<%= listing._id %>/edit" class="btn btn-sm btn-outline-dark rounded-pill px-3">Edit</a>
+          </div>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>

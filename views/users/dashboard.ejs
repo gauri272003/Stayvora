@@ -1,0 +1,119 @@
+<% layout("/layouts/boilerplate") %>
+<%
+  const fmtDate = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const inr = (n) => "\u20B9" + Number(n).toLocaleString("en-IN");
+%>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Dashboard</h2>
+        <button id="darkModeToggle" class="btn btn-outline-dark rounded-pill">Toggle Dark Mode</button>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-6 col-md-3 mb-3">
+            <a href="/listings/mine" class="text-decoration-none text-dark">
+                <div class="card text-center p-3 shadow-sm h-100">
+                    <h6 class="text-muted">My Listings</h6>
+                    <p class="fs-2 h2 text-danger mb-0"><%= stats.listings %></p>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <a href="/bookings" class="text-decoration-none text-dark">
+                <div class="card text-center p-3 shadow-sm h-100">
+                    <h6 class="text-muted">Upcoming Trips</h6>
+                    <p class="fs-2 h2 text-success mb-0"><%= stats.upcomingTrips %></p>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <div class="card text-center p-3 shadow-sm h-100">
+                <h6 class="text-muted">Guests Booked</h6>
+                <p class="fs-2 h2 text-primary mb-0"><%= stats.hostBookings %></p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <a href="/wishlist" class="text-decoration-none text-dark">
+                <div class="card text-center p-3 shadow-sm h-100">
+                    <h6 class="text-muted">Wishlist</h6>
+                    <p class="fs-2 h2 mb-0" style="color: #e31c5f;"><%= stats.wishlist %></p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Upcoming trips -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">Your upcoming trips</h5>
+                    <a href="/bookings" class="btn btn-sm btn-outline-danger rounded-pill">View Bookings</a>
+                </div>
+                <% if (!upcomingTrips.length) { %>
+                    <p class="text-muted mb-0">No trips planned. <a href="/listings">Find a stay</a>.</p>
+                <% } %>
+                <ul class="list-unstyled mb-0">
+                    <% for (const b of upcomingTrips) { %>
+                        <li class="mb-3">
+                            <% if (b.listing) { %>
+                                <a href="/listings/<%= b.listing._id %>" class="font-weight-bold fw-bold text-dark"><%= b.listing.title %></a>
+                            <% } else { %>
+                                <span class="text-muted">Listing no longer available</span>
+                            <% } %>
+                            <div class="small text-muted"><%= fmtDate(b.checkIn) %> &rarr; <%= fmtDate(b.checkOut) %> &middot; <%= inr(b.totalPrice) %></div>
+                        </li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Hosting -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">Guests coming to your stays</h5>
+                    <a href="/listings/mine" class="btn btn-sm btn-outline-dark rounded-pill">View My Listings</a>
+                </div>
+                <p class="small text-muted">Total booked (before tax): <b><%= inr(stats.earnings) %></b></p>
+                <% if (!hostBookings.length) { %>
+                    <p class="text-muted mb-0">No upcoming guests.
+                        <% if (!stats.listings) { %><a href="/listings/new">List your home</a> to start hosting.<% } %>
+                    </p>
+                <% } %>
+                <ul class="list-unstyled mb-0">
+                    <% for (const b of hostBookings) { %>
+                        <li class="mb-3 d-flex justify-content-between align-items-start" style="gap: 8px;">
+                            <div>
+                                <span class="font-weight-bold fw-bold"><%= b.guest ? b.guest.username : "Guest" %></span>
+                                <span class="text-muted">at</span>
+                                <% if (b.listing) { %><a href="/listings/<%= b.listing._id %>" class="text-dark"><%= b.listing.title %></a><% } %>
+                                <div class="small text-muted"><%= fmtDate(b.checkIn) %> &rarr; <%= fmtDate(b.checkOut) %> &middot; <%= b.guests %> guest<%= b.guests > 1 ? "s" : "" %> &middot; <%= inr(b.subtotal) %></div>
+                            </div>
+                            <form method="POST" action="/bookings/<%= b._id %>/cancel?_method=PUT" onsubmit="return confirm('Cancel this guest\'s booking?');">
+                                <button class="btn btn-sm btn-link text-danger p-0">Cancel</button>
+                            </form>
+                        </li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Dark Mode Toggle
+const toggleBtn = document.getElementById('darkModeToggle');
+toggleBtn.addEventListener('click', () => {
+    document.body.classList.toggle('bg-dark');
+    document.body.classList.toggle('text-white');
+    localStorage.setItem('darkMode', document.body.classList.contains('bg-dark'));
+});
+
+// On page load
+if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('bg-dark', 'text-white');
+}
+</script>

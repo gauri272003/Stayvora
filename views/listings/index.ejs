@@ -1,0 +1,317 @@
+<% layout("/layouts/boilerplate") -%>
+<%
+  // Build a /listings URL that keeps the current filters, overriding some of them.
+  const buildUrl = (overrides) => {
+    const params = Object.assign({}, filters, overrides);
+    const qs = Object.entries(params)
+      .filter(([k, v]) => v !== null && v !== undefined && v !== '' && !(k === 'sort' && v === 'newest'))
+      .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v))
+      .join('&');
+    return '/listings' + (qs ? '?' + qs : '');
+  };
+  const hasFilters = filters.q || filters.category || filters.minPrice !== null || filters.maxPrice !== null || filters.sort !== 'newest';
+  const returnTo = buildUrl({});
+%>
+    <div class="container my-4">
+      <style>
+        
+        .form-check-input {
+          width: 44px;
+          height: 24px;
+          background-color: transparent; /* No background color */
+          border-radius: 24px;
+          border: 1px solid #000; /* black border */
+          transition: all 0.3s ease;
+          appearance: none;
+          position: relative;
+          cursor: pointer;
+        }
+        
+        .form-check-input::before {
+          content: "";
+          position: absolute;
+          top: 2px;
+          left: 2px;
+          width: 20px;
+          height: 20px;
+          background-color: #000; /* black thumb */
+          border-radius: 50%;
+          transition: 0.3s;
+        }
+        
+        .form-check-input:checked {
+          background-color: transparent; /* No background on active too */
+        }
+        
+        .form-check-input:checked::before {
+          transform: translateX(20px);
+        }
+        
+        /* --- REMOVE unwanted blue focus --- */
+        .form-check-input:focus {
+          box-shadow: none;
+          outline: none;
+        }
+        
+        /* --- BOX AROUND SWITCH + TEXT --- */
+        .total-box {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 6px 16px;
+          border: 2px solid #000; /* black border */
+          border-radius: 30px;
+          background-color: white; /* White background */
+        }
+        
+        .total-box label {
+          font-weight: bold;
+          color: black;
+          margin-bottom: 0;
+          font-size: 14px;
+        }
+        
+        /* --- TEXT FOR DISPLAY TOTAL AFTER TAX --- */
+        #totalAfterTax h5 {
+          color: black;
+          font-weight: bold;
+        }
+        .toggle-box label {
+          font-weight: bold;
+          color: black;
+          margin-bottom: 0;
+          font-size: 14px;
+        }
+        
+        /* --- Create Listing Button --- */
+        .btn-danger {
+          border-radius: 30px;
+          padding: 6px 20px;
+          font-weight: 500;
+       
+          color: white; /* White text */
+        }
+        
+        
+        
+        /* --- TEXT FOR DISPLAY TOTAL AFTER TAX --- */
+        #totalAfterTax h5 {
+          color: black;
+          font-weight: bold;
+        }
+        
+        .filters-container {
+          position: relative;
+          overflow: hidden;
+          padding: 20px 0;
+          background: #fff;
+        }
+        
+        .filters {
+          display: flex;
+          overflow-x: auto;
+          scrollbar-width: none; /* Firefox */
+          -ms-overflow-style: none; /* IE 10+ */
+          
+          gap: 30px;
+          padding: 0 20px;
+        }
+        .filters::-webkit-scrollbar {
+          display: none; /* Chrome, Safari */
+        }
+      
+        .filter {
+          flex: 0 0 auto;
+          text-align: center;
+          font-family: 'Poppins', sans-serif;
+          color: #666;
+          cursor: pointer;
+          transition: color 0.3s ease;
+          min-width: 80px;
+          
+        }
+        .filter i {
+          font-size: 24px;
+          margin-bottom: 8px;
+          transition: color 0.3s ease;
+        }
+        .filter span {
+          display: block;
+          font-weight: 500;
+          margin-top: 5px;
+          font-size: 14px;
+        }
+        .filter:hover,
+        .filter:hover i {
+          color: #000;
+        }
+      
+        /* Blurry sides */
+        .left-blur, .right-blur {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          width: 60px;
+          background: linear-gradient(to right, white 60%, rgba(255,255,255,0));
+          z-index: 10;
+          pointer-events: none;
+        }
+        .right-blur {
+          right: 0;
+          background: linear-gradient(to left, white 60%, rgba(255,255,255,0));
+        }
+        .left-blur {
+          left: 0;
+        }
+        .tax-info{
+          display: none;
+        }
+
+        .tax-toggle{
+          border:1px solid black;
+          border-radius: 1rem;
+          height: 2.75rem;
+          padding: 0.5rem;
+          display: flex;
+          align-items: center;
+        }
+
+        .filter { text-decoration: none !important; padding-bottom: 6px; border-bottom: 2px solid transparent; }
+        .filter.active, .filter.active i { color: #000; border-bottom-color: #000; }
+        .listing-col { position: relative; }
+        .wishlist-form { position: absolute; top: 12px; right: 24px; z-index: 5; margin: 0; }
+        .heart-btn {
+          background: rgba(255,255,255,0.9); border: none; border-radius: 50%;
+          width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+          box-shadow: 0 1px 4px rgba(0,0,0,0.2); cursor: pointer; font-size: 18px; color: #222;
+        }
+        .heart-btn.saved { color: #e31c5f; }
+        .heart-btn:hover { transform: scale(1.08); }
+        .filter-bar { gap: 10px; flex-wrap: wrap; }
+        .filter-bar .form-control, .filter-bar .custom-select { border-radius: 20px; max-width: 170px; }
+        .card-rating { font-size: 14px; color: #222; }
+        .category-badge { font-size: 12px; background: #f1f1f1; border-radius: 10px; padding: 2px 8px; color: #555; }
+      </style>
+
+      <div class="filters-container">
+        <div class="left-blur"></div>
+        <div class="filters">
+          <div></div>
+          <a href="<%= buildUrl({ category: '', sort: 'trending' }) %>" class="filter <%= !filters.category && filters.sort === 'trending' ? 'active' : '' %>">
+            <i class="fa-solid fa-fire"></i>
+            <span>Trending</span>
+          </a>
+          <% for (const c of categories) { %>
+            <a href="<%= buildUrl({ category: filters.category === c.name ? '' : c.name }) %>" class="filter <%= filters.category === c.name ? 'active' : '' %>">
+              <i class="<%= c.icon %>"></i>
+              <span><%= c.name %></span>
+            </a>
+          <% } %>
+          <div></div>
+        </div>
+        <div class="right-blur"></div>
+      </div>
+
+      <div class="container mt-2">
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap: 12px;">
+
+          <form method="GET" action="/listings" class="d-flex align-items-center filter-bar m-0">
+            <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>"><% } %>
+            <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>"><% } %>
+            <input type="number" name="minPrice" min="0" class="form-control" placeholder="Min &#8377;/night" value="<%= filters.minPrice !== null ? filters.minPrice : '' %>" aria-label="Minimum price">
+            <input type="number" name="maxPrice" min="0" class="form-control" placeholder="Max &#8377;/night" value="<%= filters.maxPrice !== null ? filters.maxPrice : '' %>" aria-label="Maximum price">
+            <select name="sort" class="custom-select form-control" aria-label="Sort listings">
+              <% for (const [key, label] of Object.entries(sorts)) { %>
+                <option value="<%= key %>" <%= filters.sort === key ? 'selected' : '' %>><%= label %></option>
+              <% } %>
+            </select>
+            <button class="btn btn-dark rounded-pill px-3">Apply</button>
+            <% if (hasFilters) { %>
+              <a href="/listings" class="btn btn-link text-dark">Clear all</a>
+            <% } %>
+          </form>
+
+          <div class="d-flex align-items-center" style="gap: 12px;">
+            <div class="d-flex align-items-center gap-2 tax-toggle ">
+              <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" id="taxToggle" onchange="toggleTotal()">
+              </div>
+              <label class="form-check-label ml-4" for="taxToggle" style="margin-bottom: 0;"><b>Display Total after Tax</b></label>
+            </div>
+            <form method="GET" action="/listings/new" class="m-0">
+              <button class="btn btn-danger">Create New Listing</button>
+            </form>
+          </div>
+        </div>
+
+        <% if (hasFilters) { %>
+          <p class="text-muted mb-3">
+            <%= allListings.length %> stay<%= allListings.length === 1 ? '' : 's' %>
+            <% if (filters.q) { %> matching "<b><%= filters.q %></b>"<% } %>
+            <% if (filters.category) { %> in <b><%= filters.category %></b><% } %>
+          </p>
+        <% } %>
+      </div>
+
+      <% if (allListings.length === 0) { %>
+        <div class="text-center py-5">
+          <i class="fa-solid fa-magnifying-glass fa-2x text-muted mb-3"></i>
+          <h4>No stays found</h4>
+          <p class="text-muted">Try a different search, category or price range.</p>
+          <a href="/listings" class="btn btn-outline-dark rounded-pill">Show all stays</a>
+        </div>
+      <% } %>
+
+      <div class="row g-4  row-cols-1 row-cols-sm-2 row-cols-md-3">
+        <% for(let listing of allListings) { %>
+          <% const saved = wishlistIds.includes(String(listing._id)); %>
+          <div class="col listing-col mb-4">
+            <form method="POST" action="/listings/<%= listing._id %>/wishlist" class="wishlist-form">
+              <input type="hidden" name="returnTo" value="<%= returnTo %>">
+              <button class="heart-btn <%= saved ? 'saved' : '' %>" title="<%= saved ? 'Remove from wishlist' : 'Save to wishlist' %>" aria-label="<%= saved ? 'Remove from wishlist' : 'Save to wishlist' %>">
+                <i class="fa-<%= saved ? 'solid' : 'regular' %> fa-heart"></i>
+              </button>
+            </form>
+            <a href="/listings/<%= listing._id %>" class="listing-link">
+              <div class="card h-100">
+                <img
+                  class="card-img-top"
+                  src="<%= listing.image.url %>"
+                  alt="listing image"
+                />
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="card-title mb-1"><%= listing.title %></h5>
+                    <% if (listing.reviewCount) { %>
+                      <span class="card-rating text-nowrap ml-2"><i class="fa-solid fa-star"></i> <%= listing.avgRating.toFixed(1) %></span>
+                    <% } %>
+                  </div>
+                  <p class="text-muted mb-1" style="font-size: 14px;">
+                    <%= listing.location %>, <%= listing.country %>
+                    <% if (listing.category) { %><span class="category-badge ml-1"><%= listing.category %></span><% } %>
+                  </p>
+                  <p class="card-text">
+                    <b>&#8377;<%= listing.price.toLocaleString("en-IN") %></b> / night
+                    <i class="tax-info" style="display: none;">&nbsp; &nbsp;+18% GST</i>
+                  </p>
+                </div>
+              </div>
+            </a>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <script>
+      function toggleTotal() {
+        let taxInfoElements = document.getElementsByClassName('tax-info');
+        let switchElement = document.getElementById('taxToggle');
+        for (let info of taxInfoElements) {
+          info.style.display = switchElement.checked ? 'inline' : 'none';
+        }
+      }
+
+      // Keep the selected category in view on narrow screens.
+      const activeFilter = document.querySelector('.filter.active');
+      if (activeFilter) activeFilter.scrollIntoView({ block: 'nearest', inline: 'center' });
+    </script>
