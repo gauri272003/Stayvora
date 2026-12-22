@@ -159,11 +159,8 @@ git push origin feature/your-feature-name
 
 Open a Pull Request on the original repository describing your changes.
 
-All contributors will be credited once merged.
 
-🙏 Credits
 
-Initial code from Roshan Avatirak's YatraBnB project (Shraddha Khapra MERN course); extended into Stayvora by Gauri Kutarmare: bookings, search & filters, wishlist, dashboard, rebrand and deployment.
 
 📧 Contact
 
