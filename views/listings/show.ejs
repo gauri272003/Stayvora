@@ -3,7 +3,8 @@
     <div class="card p-3 shadow-lg text-center rounded-4" style="max-width: 600px; width: 100%; border-radius: 25px;">
         <!-- Image -->
         <img class="card-img-top rounded-4 show-img mx-auto d-block" 
-             src="<%= listing.image.url %>" 
+             src="<%= imageUrl(listing.image && listing.image.url, 'full') %>"
+             fetchpriority="high" 
              alt="listing_image"
              style="max-height: 300px; object-fit: cover; border-radius: 20px;">
 

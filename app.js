@@ -27,6 +27,7 @@ const bookingRouter = require("./routes/booking.js");
 const moment = require("moment");
 app.locals.moment = moment;
 app.locals.categories = require("./utils/categories.js");
+app.locals.imageUrl = require("./utils/imageUrl.js");
 
 // const MONGO_URL="mongodb://127.0.0.1:27017/yatrabnb";
 const dbURL = process.env.ATLASDB_URL
@@ -56,7 +57,7 @@ app.set("views", path.join(__dirname,"views"));
 app.use(express.urlencoded({extended: true}));
 app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
-app.use(express.static(path.join(__dirname,"/public")));
+app.use(express.static(path.join(__dirname,"/public"), { maxAge: "7d" }));
 app.use(express.json());  // Parses JSON requests
 app.use(express.urlencoded({ extended: true }));  // Parses form data
 

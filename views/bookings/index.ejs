@@ -30,7 +30,7 @@
           <div class="col-md-3">
             <% if (b.listing) { %>
               <a href="/listings/<%= b.listing._id %>">
-                <img src="<%= b.listing.image && b.listing.image.url %>" alt="listing image" class="img-fluid h-100 w-100" style="object-fit: cover; min-height: 140px; border-radius: 4px 0 0 4px;">
+                <img src="<%= imageUrl(b.listing.image && b.listing.image.url, 'thumb') %>" alt="listing image" loading="lazy" decoding="async" class="img-fluid h-100 w-100" style="object-fit: cover; min-height: 140px; border-radius: 4px 0 0 4px;">
               </a>
             <% } %>
           </div>

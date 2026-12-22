@@ -29,7 +29,7 @@
                 <label class="form-label fw-semibold d-block mb-2">Original Listing Image</label>
                 <div class="border rounded shadow-sm d-inline-block" style="width: 320px; height: 180px; overflow: hidden;">
                   <img 
-                    src="<%= listing.image.url.replace('/upload/', '/upload/w_320,h_180,c_fill,q_40/') %>" 
+                    src="<%= imageUrl(listing.image && listing.image.url, 'thumb') %>" 
                     alt="Listing Image Preview"
                     class="img-fluid"
                     style="object-fit: cover; width: 100%; height: 100%;"
