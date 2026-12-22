@@ -167,15 +167,6 @@
           display: none;
         }
 
-        .tax-toggle{
-          border:1px solid black;
-          border-radius: 1rem;
-          height: 2.75rem;
-          padding: 0.5rem;
-          display: flex;
-          align-items: center;
-        }
-
         .filter { text-decoration: none !important; padding-bottom: 6px; border-bottom: 2px solid transparent; }
         .filter.active, .filter.active i { color: #000; border-bottom-color: #000; }
         .listing-col { position: relative; }
@@ -187,8 +178,37 @@
         }
         .heart-btn.saved { color: #e31c5f; }
         .heart-btn:hover { transform: scale(1.08); }
-        .filter-bar { gap: 10px; flex-wrap: wrap; }
-        .filter-bar .form-control, .filter-bar .custom-select { border-radius: 20px; max-width: 170px; }
+        .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .tb-pill {
+          height: 40px; border: 1px solid #dcdcdc; border-radius: 999px; padding: 0 16px;
+          display: inline-flex; align-items: center; font-size: 14px; color: #222; background: #fff;
+          white-space: nowrap; outline: none; transition: border-color .15s, box-shadow .15s;
+        }
+        .tb-pill:focus, .tb-pill:focus-within { border-color: #222; box-shadow: 0 0 0 2px rgba(0,0,0,0.08); }
+        .tb-price { width: 130px; }
+        .tb-price::-webkit-outer-spin-button, .tb-price::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .tb-price { -moz-appearance: textfield; }
+        .tb-select { padding-right: 12px; cursor: pointer; }
+        .tb-apply { background: #222; color: #fff; border-color: #222; cursor: pointer; }
+        .tb-apply:hover { background: #000; }
+        .tb-clear { font-size: 14px; color: #222; text-decoration: underline; padding: 0 4px; }
+        .tb-clear:hover { color: #000; }
+        .tb-tax { gap: 10px; cursor: pointer; user-select: none; }
+        .tb-tax input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .tb-switch {
+          width: 34px; height: 20px; border-radius: 999px; background: #ccc; position: relative; transition: background .2s;
+        }
+        .tb-switch::after {
+          content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+          border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.3); transition: transform .2s;
+        }
+        .tb-tax input:checked + .tb-switch { background: #222; }
+        .tb-tax input:checked + .tb-switch::after { transform: translateX(14px); }
+        .tb-tax input:focus-visible + .tb-switch { box-shadow: 0 0 0 3px rgba(0,0,0,0.15); }
+        .tb-new { background: #fe424d; color: #fff !important; border-color: #fe424d; gap: 6px; text-decoration: none !important; font-weight: 500; }
+        .tb-new:hover { background: #e3343f; border-color: #e3343f; }
+        @media (max-width: 576px) { .tb-price { width: 110px; } .toolbar-group { width: 100%; } }
         .card-rating { font-size: 14px; color: #222; }
         .category-badge { font-size: 12px; background: #f1f1f1; border-radius: 10px; padding: 2px 8px; color: #555; }
       </style>
@@ -213,34 +233,30 @@
       </div>
 
       <div class="container mt-2">
-        <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap: 12px;">
-
-          <form method="GET" action="/listings" class="d-flex align-items-center filter-bar m-0">
+        <div class="toolbar mb-3">
+          <form method="GET" action="/listings" class="toolbar-group m-0">
             <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>"><% } %>
             <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>"><% } %>
-            <input type="number" name="minPrice" min="0" class="form-control" placeholder="Min &#8377;/night" value="<%= filters.minPrice !== null ? filters.minPrice : '' %>" aria-label="Minimum price">
-            <input type="number" name="maxPrice" min="0" class="form-control" placeholder="Max &#8377;/night" value="<%= filters.maxPrice !== null ? filters.maxPrice : '' %>" aria-label="Maximum price">
-            <select name="sort" class="custom-select form-control" aria-label="Sort listings">
+            <input type="number" name="minPrice" min="0" class="tb-pill tb-price" placeholder="Min &#8377;/night" value="<%= filters.minPrice !== null ? filters.minPrice : '' %>" aria-label="Minimum price">
+            <input type="number" name="maxPrice" min="0" class="tb-pill tb-price" placeholder="Max &#8377;/night" value="<%= filters.maxPrice !== null ? filters.maxPrice : '' %>" aria-label="Maximum price">
+            <select name="sort" class="tb-pill tb-select" aria-label="Sort listings">
               <% for (const [key, label] of Object.entries(sorts)) { %>
                 <option value="<%= key %>" <%= filters.sort === key ? 'selected' : '' %>><%= label %></option>
               <% } %>
             </select>
-            <button class="btn btn-dark rounded-pill px-3">Apply</button>
+            <button class="tb-pill tb-apply">Apply</button>
             <% if (hasFilters) { %>
-              <a href="/listings" class="btn btn-link text-dark">Clear all</a>
+              <a href="/listings" class="tb-clear">Clear</a>
             <% } %>
           </form>
 
-          <div class="d-flex align-items-center" style="gap: 12px;">
-            <div class="d-flex align-items-center gap-2 tax-toggle ">
-              <div class="form-check form-switch m-0">
-                <input class="form-check-input" type="checkbox" id="taxToggle" onchange="toggleTotal()">
-              </div>
-              <label class="form-check-label ml-4" for="taxToggle" style="margin-bottom: 0;"><b>Display Total after Tax</b></label>
-            </div>
-            <form method="GET" action="/listings/new" class="m-0">
-              <button class="btn btn-danger">Create New Listing</button>
-            </form>
+          <div class="toolbar-group">
+            <label class="tb-pill tb-tax m-0" for="taxToggle">
+              <input type="checkbox" id="taxToggle" onchange="toggleTotal()">
+              <span class="tb-switch" aria-hidden="true"></span>
+              Total after tax
+            </label>
+            <a href="/listings/new" class="tb-pill tb-new"><i class="fa-solid fa-plus"></i> New listing</a>
           </div>
         </div>
 
